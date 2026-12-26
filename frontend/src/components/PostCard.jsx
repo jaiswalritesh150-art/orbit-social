@@ -12,7 +12,7 @@ export default function PostCard({ post, onChange, onDelete }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const liked = post.likes.some((u) => u._id === user.id);
+  const liked = post.likes.some((u) => u.user === user.id);
   const author = post.user?.name || 'Deleted user';
   // One request at a time per card keeps responses from arriving out of order.
   async function run(action, rollback) {
@@ -21,8 +21,8 @@ export default function PostCard({ post, onChange, onDelete }) {
     setBusy(false);
   }
   function toggle() {
-    const others = post.likes.filter((u) => u._id !== user.id);
-    onChange({ ...post, likes: liked ? others : [...others, { _id: user.id, name: user.name }] });
+    const others = post.likes.filter((u) => u.user !== user.id);
+    onChange({ ...post, likes: liked ? others : [...others, { user: user.id, username: user.name }] });
     run(async () => onChange((await api.post(`/posts/${post._id}/like`, { liked: !liked })).data), () => onChange(post));
   }
   function comment(e) {
@@ -48,7 +48,7 @@ export default function PostCard({ post, onChange, onDelete }) {
         <button className={`ghost ${liked ? 'liked' : ''}`} disabled={busy} onClick={toggle} aria-pressed={liked}><Heart size={20} fill={liked ? 'currentColor' : 'none'} /> {post.likes.length} likes</button>
         <button className="ghost" onClick={() => setOpen(!open)} aria-expanded={open}><MessageCircle size={20} /> {post.comments.length} comments</button>
       </div>
-      {post.likes.length > 0 && <small>Liked by {post.likes.map((u) => u.name).join(', ')}</small>}
+      {post.likes.length > 0 && <small>Liked by {post.likes.map((u) => u.username).join(', ')}</small>}
       {open && (
         <div>
           {post.comments.map((c) => <div className="comment" key={c._id}><b>{c.username}</b> <small>{when(c.createdAt)}</small><p>{c.text}</p></div>)}

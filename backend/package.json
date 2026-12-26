@@ -1,2 +1,2 @@
-{"name":"social-api","private":true,"type":"module","scripts":{"start":"node server.js","dev":"node --watch server.js"},"engines":{"node":">=20"},
+{"name":"social-api","private":true,"type":"module","scripts":{"start":"node server.js","dev":"node --watch server.js","migrate:likes":"node utils/migrateLikes.js"},"engines":{"node":">=20"},
 "dependencies":{"bcryptjs":"^3","cloudinary":"^2","cors":"^2","dotenv":"^16","express":"^5","jsonwebtoken":"^9","mongoose":"^8","multer":"^2"}}

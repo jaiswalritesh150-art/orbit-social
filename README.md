@@ -32,6 +32,10 @@ Open http://localhost:5173
 - **Cloudinary:** copy cloud name, API key and API secret into `backend/.env`.
 - **JWT secret:** `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 
+Likes created before usernames were stored must be converted once: run `npm.cmd run migrate:likes` in `backend`.
+
+Health check: `GET /api/health` (200 when the database is connected, otherwise 503). On Render, set it as the Health Check Path.
+
 ## API
 | Method | Path | Auth | Body / query |
 |---|---|---|---|
@@ -47,7 +51,7 @@ Open http://localhost:5173
 
 ## Database (two collections)
 - **users:** name, email (unique), password (hash), createdAt
-- **posts:** user, text, imageUrl, likes[user], comments[{user, username, text, createdAt}], createdAt, updatedAt
+- **posts:** user, text, imageUrl, likes[{user, username}], comments[{user, username, text, createdAt}], createdAt, updatedAt
 
 ## Deployment
 1. Push to GitHub (`.env` is ignored).

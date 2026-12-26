@@ -10,3 +10,5 @@ coverage/
 Thumbs.db
 
 *.debug-backup
+
+backend/backups/

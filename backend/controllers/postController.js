@@ -2,7 +2,7 @@ import Post from '../models/Post.js';
 import cloudinary from '../config/cloudinary.js';
 import { fail, str, validId } from '../utils/http.js';
 
-const withNames = (q) => q.populate('user', 'name').populate('likes', 'name');
+const withNames = (q) => q.populate('user', 'name');
 const find = async (id) => {
   const post = await withNames(Post.findById(validId(id)));
   if (!post) throw fail(404, 'Post not found');
@@ -49,8 +49,10 @@ export async function remove(req, res) {
 export async function like(req, res) {
   const liked = req.body?.liked;
   if (typeof liked !== 'boolean') throw fail(400, 'liked must be true or false');
-  const change = liked ? { $addToSet: { likes: req.user._id } } : { $pull: { likes: req.user._id } };
-  await Post.updateOne({ _id: validId(req.params.id) }, change);
+  const _id = validId(req.params.id);
+  // The filter and the write are one atomic operation, so a user cannot be added twice.
+  if (liked) await Post.updateOne({ _id, 'likes.user': { $ne: req.user._id } }, { $push: { likes: { user: req.user._id, username: req.user.name } } });
+  else await Post.updateOne({ _id }, { $pull: { likes: { user: req.user._id } } });
   res.json(await find(req.params.id));
 }
 

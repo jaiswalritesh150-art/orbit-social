@@ -10,6 +10,6 @@ export default mongoose.model('Post', new mongoose.Schema({
   user: ref,
   text: { type: String, trim: true, maxlength: 2000, default: '' },
   imageUrl: { type: String, default: '' },
-  likes: [ref],
+  likes: [{ _id: false, user: ref, username: { type: String, required: true } }],
   comments: [comment],
 }, { timestamps: true }));
